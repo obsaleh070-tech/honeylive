@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HoneyLive</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        honey: {
+                            bg: '#090b10',
+                            surface: '#12161f',
+                            card: '#181d29',
+                            border: '#242b3b',
+                            accent: '#f59e0b',
+                            gold: '#fbbf24',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090b10;
+            color: #f8fafc;
+            font-family: 'Cairo', sans-serif;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #090b10; }
+        ::-webkit-scrollbar-thumb { background: #242b3b; border-radius: 999px; }
+        @keyframes floatHeart {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+            50% { transform: translate(-50%, -120%) scale(1.3); opacity: 0.9; }
+            100% { transform: translate(-50%, -220%) scale(1.6); opacity: 0; }
+        }
+        .heart-pop {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999;
+            animation: floatHeart 0.9s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-honey-bg text-slate-100">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-honey-bg/90 backdrop-blur-md border-b border-honey-border/70">
+        <div class="max-w-7xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/25">
+                    <i class="fa-solid fa-droplet text-slate-950 text-base"></i>
+                </div>
+                <span class="text-lg sm:text-xl font-black tracking-tight text-white">
+                    Honey<span class="text-amber-400">Live</span>
+                </span>
+            </div>
+
+            <div class="hidden sm:flex flex-1 max-w-md mx-4">
+                <div class="relative w-full">
+                    <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input
+                        id="searchInputDesktop"
+                        type="text"
+                        placeholder="ابحث حسب اسم المستخدم / المعرّف"
+                        class="w-full bg-honey-surface border border-honey-border rounded-full py-2 pr-10 pl-4 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-500 transition"
+                    />
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openModal('loginModal')" class="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full border border-slate-600 hover:border-slate-400 text-xs sm:text-sm font-bold text-white transition">
+                    تسجيل الدخول
+                </button>
+                <button onclick="openModal('signupModal')" class="px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-gradient-to-l from-amber-400 to-orange-500 hover:opacity-95 text-xs sm:text-sm font-extrabold text-slate-950 shadow-lg shadow-amber-500/25 transition">
+                    إنشاء حساب
+                </button>
+            </div>
+        </div>
+
+        <div class="sm:hidden px-3 pb-2.5">
+            <div class="relative w-full">
+                <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input
+                    id="searchInputMobile"
+                    type="text"
+                    placeholder="ابحث حسب اسم المستخدم / المعرّف"
+                    class="w-full bg-honey-surface border border-honey-border rounded-full py-1.5 pr-9 pl-4 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-500"
+                />
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-5 pt-4 pb-28">
+        <div class="flex items-center gap-2 mb-5">
+            <button id="tabPublic" onclick="setCategory('public')" class="px-5 py-2 rounded-full text-sm font-extrabold transition bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/25">
+                <i class="fa-solid fa-globe ml-1.5"></i>
+                بثوث عامة
+            </button>
+            <button id="tabPrivate" onclick="setCategory('private')" class="px-5 py-2 rounded-full text-sm font-extrabold transition bg-honey-surface border border-honey-border text-slate-300 hover:text-white">
+                <i class="fa-solid fa-lock ml-1.5 text-rose-400"></i>
+                بثوث خاصة
+            </button>
+        </div>
+
+        <div id="streamsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+
+        <section class="mt-9">
+            <div class="flex items-center justify-between mb-3 px-1">
+                <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad text-amber-400"></i>
+                    غرف الألعاب
+                </h2>
+                <button onclick="openCreateGameRoom('بلوت')" class="px-3.5 py-1.5 rounded-full bg-gradient-to-l from-amber-500 to-orange-500 hover:opacity-95 text-slate-950 text-xs font-extrabold shadow-lg transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i>
+                    إنشاء غرفة مؤقتة
+                </button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4" id="gamesCardsGrid"></div>
+        </section>
+    </main>
+
+    <!-- Bottom Floating Action Bar -->
+    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-honey-surface/90 backdrop-blur-xl border border-honey-border rounded-full px-4 py-2 flex items-center gap-4 shadow-2xl shadow-black/60">
+        <button onclick="showToast('لا توجد رسائل جديدة حالياً')" class="w-11 h-11 rounded-full hover:bg-white/10 flex flex-col items-center justify-center text-slate-300 hover:text-white transition">
+            <i class="fa-regular fa-comment-dots text-lg"></i>
+            <span class="text-[10px] font-bold">رسائل</span>
+        </button>
+
+        <button onclick="showToast('جاري تجهيز البث المباشر الخاص بك على HoneyLive... 🎥')" class="w-14 h-14 -mt-6 rounded-full bg-gradient-to-tr from-amber-400 to-orange-600 border-4 border-honey-bg text-slate-950 shadow-xl shadow-amber-500/40 flex items-center justify-center hover:scale-105 transition">
+            <i class="fa-solid fa-video text-xl"></i>
+        </button>
+
+        <button onclick="openCreateGameRoom('بلوت')" class="w-11 h-11 rounded-full hover:bg-white/10 flex flex-col items-center justify-center text-amber-300 hover:text-amber-200 transition">
+            <i class="fa-solid fa-gamepad text-lg"></i>
+            <span class="text-[10px] font-bold">ألعاب</span>
+        </button>
+    </nav>
+
+    <!-- FULLSCREEN LIVE ROOM MODAL -->
+    <div id="liveRoomModal" class="fixed inset-0 z-50 hidden bg-black w-screen h-screen overflow-hidden">
+        <img id="liveBgImg" src="" alt="Live" class="absolute inset-0 w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-b from-black/65 via-transparent to-black/85 pointer-events-none"></div>
+
+        <div class="absolute top-0 inset-x-0 p-3 sm:p-4 flex items-start justify-between gap-2 z-20">
+            <div class="flex flex-col gap-2 max-w-[75%]">
+                <div class="flex items-center gap-2 bg-black/45 backdrop-blur-md border border-white/15 rounded-full pl-3 pr-1.5 py-1">
+                    <img id="liveHostAvatar" src="" class="w-9 h-9 rounded-full object-cover border border-amber-400" />
+                    <div class="leading-tight">
+                        <div id="liveHostName" class="text-xs sm:text-sm font-extrabold text-white"></div>
+                        <div class="text-[10px] text-amber-300 font-bold"><i class="fa-solid fa-eye ml-1"></i><span id="liveViewers">0</span> مشاهد</div>
+                    </div>
+                </div>
+
+                <div class="bg-black/45 backdrop-blur-md border border-amber-400/40 rounded-xl px-3 py-1.5 w-52 sm:w-64">
+                    <div class="flex items-center justify-between text-[10px] font-bold text-amber-200 mb-1">
+                        <span>🎯 هدف التارغت</span>
+                        <span id="targetProgressText">0 / 1000</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
+                        <div id="targetProgressBar" class="h-full bg-gradient-to-l from-amber-400 to-orange-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div id="publicGiftBoxWidget" onclick="openGiftDrawer()" class="cursor-pointer bg-purple-950/55 hover:bg-purple-900/65 backdrop-blur-md border border-purple-400/50 rounded-2xl px-3 py-2 flex flex-col gap-1.5 w-52 sm:w-64 shadow-lg transition">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span id="publicGiftBoxEmoji" class="text-xl">🌹</span>
+                            <div class="flex flex-col leading-tight min-w-0">
+                                <span class="text-[10px] text-purple-200/90 font-semibold">أكملوا صندوق الهدايا</span>
+                                <span id="publicGiftBoxName" class="text-xs font-extrabold text-white truncate">وردة</span>
+                            </div>
+                        </div>
+                        <span id="publicGiftBoxCount" class="shrink-0 bg-purple-500/80 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">0 / 10</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
+                        <div id="publicGiftBoxBar" class="h-full bg-gradient-to-l from-fuchsia-400 to-purple-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <div class="bg-black/45 backdrop-blur-md border border-amber-400/40 rounded-full px-3 py-1 text-xs font-extrabold text-amber-300">
+                    🍯 <span id="userCoinsTop">2500</span>
+                </div>
+                <button onclick="closeLiveRoom()" class="w-9 h-9 rounded-full bg-black/55 hover:bg-rose-600/80 border border-white/20 text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="absolute bottom-0 inset-x-0 p-3 sm:p-4 flex flex-col gap-2 z-20">
+            <div id="liveChatMessages" class="w-full max-w-md max-h-44 overflow-y-auto flex flex-col gap-1.5 pr-1"></div>
+
+            <div class="flex items-center gap-2">
+                <form onsubmit="sendChatMessage(event)" class="flex-1 flex items-center gap-2 bg-black/50 backdrop-blur-md border border-white/20 rounded-full px-3 py-1.5">
+                    <input id="chatInput" type="text" placeholder="اكتب تعليقك..." class="flex-1 bg-transparent text-xs sm:text-sm text-white placeholder-slate-300 focus:outline-none" />
+                    <button type="submit" class="text-amber-400 hover:text-amber-300 font-bold text-sm px-1">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+
+                <button onclick="requestGuest()" title="طلب قست (حد أقصى 2)" class="w-10 h-10 rounded-full bg-black/50 backdrop-blur-md border border-white/20 hover:border-amber-400 text-amber-300 flex items-center justify-center transition">
+                    <i class="fa-solid fa-user-plus"></i>
+                </button>
+
+                <button onclick="openGiftDrawer()" title="الهدايا" class="w-11 h-11 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-400 text-slate-950 shadow-lg shadow-amber-500/30 flex items-center justify-center text-lg hover:scale-105 transition">
+                    🎁
+                </button>
+            </div>
+        </div>
+
+        <div id="giftDrawer" class="hidden absolute bottom-0 inset-x-0 z-30 bg-honey-surface/95 backdrop-blur-xl border-t border-honey-border rounded-t-3xl p-4 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-base font-extrabold text-white">متجر الهدايا</span>
+                    <span class="text-xs font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full">🍯 <span id="userCoinsDrawer">2500</span></span>
+                </div>
+                <button onclick="closeGiftDrawer()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="flex items-center gap-2 mb-3">
+                <span class="text-xs text-slate-300 font-bold">العدد:</span>
+                <button onclick="setGiftQty(1)" class="qty-btn px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-slate-950" data-qty="1">×1</button>
+                <button onclick="setGiftQty(5)" class="qty-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300" data-qty="5">×5</button>
+                <button onclick="setGiftQty(10)" class="qty-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300" data-qty="10">×10</button>
+            </div>
+            <div id="giftsGrid" class="grid grid-cols-4 gap-2 max-h-48 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: Adult +18 Confirmation -->
+    <div id="adultConfirmModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="w-full max-w-xs bg-honey-surface border border-rose-500/50 rounded-2xl p-5 shadow-2xl text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto mb-3 text-xl font-black">+18</div>
+            <h3 class="text-base font-extrabold text-white mb-1">تنبيه محتوى للبالغين</h3>
+            <p class="text-xs text-slate-300 mb-4">هذا البث مصنف +18. هل تؤكد أن عمرك 18 عاماً أو أكثر؟</p>
+            <div class="flex gap-2">
+                <button onclick="closeModal('adultConfirmModal')" class="flex-1 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">إلغاء</button>
+                <button onclick="confirmEnterAdultRoom()" class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold">نعم، دخول</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Game Rooms Browser -->
+    <div id="gameRoomsListModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md bg-honey-surface border border-amber-500/40 rounded-2xl p-4 sm:p-5 shadow-2xl max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+                <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                    <span id="gameRoomsListEmoji" class="text-xl">🃏</span>
+                    <span id="gameRoomsListTitle">غرف بلوت</span>
+                </h3>
+                <div class="flex items-center gap-2">
+                    <button onclick="openCreateFromList()" class="px-2.5 py-1 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold transition">
+                        + إنشاء غرفة
+                    </button>
+                    <button onclick="closeModal('gameRoomsListModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+            </div>
+            <div id="gameRoomsListContainer" class="flex flex-col gap-2.5 overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: Create Temporary Game Room -->
+    <div id="gameRoomModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="w-full max-w-sm bg-honey-surface border border-amber-500/40 rounded-2xl p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad text-amber-400"></i>
+                    <span id="gameRoomModalTitle">غرفة ألعاب مؤقتة</span>
+                </h3>
+                <button onclick="closeModal('gameRoomModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="space-y-3">
+                <div class="bg-amber-500/10 border border-amber-400/30 rounded-xl p-3 text-center">
+                    <div class="text-[11px] text-amber-200/80 mb-1">كود الدعوة للغرفة المؤقتة</div>
+                    <div id="gameRoomCode" class="text-2xl font-black tracking-widest text-amber-300 select-all">BLT-0000</div>
+                    <div class="text-[10px] text-slate-400 mt-1">الغرفة مؤقتة وتُغلق تلقائياً بعد انتهاء اللعب</div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="copyGameInvite()" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-copy"></i>
+                        نسخ رابط الدعوة
+                    </button>
+                    <button onclick="showToast('تم إرسال الدعوة لأصدقائك 📨')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-paper-plane text-amber-400"></i>
+                        إرسال للأصدقاء
+                    </button>
+                </div>
+                <button onclick="startSelectedGame()" class="w-full py-2.5 rounded-xl bg-gradient-to-l from-emerald-600 to-teal-500 hover:opacity-95 text-white font-extrabold text-sm shadow-lg transition">
+                    بدء اللعبة الآن
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Login -->
+    <div id="loginModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="w-full max-w-xs bg-honey-surface border border-honey-border rounded-2xl p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-extrabold text-white">تسجيل الدخول</h3>
+                <button onclick="closeModal('loginModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input type="text" placeholder="اسم المستخدم أو البريد" class="w-full mb-2.5 bg-honey-bg border border-honey-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+            <input type="password" placeholder="كلمة المرور" class="w-full mb-3.5 bg-honey-bg border border-honey-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+            <button onclick="closeModal('loginModal'); showToast('تم تسجيل الدخول إلى HoneyLive بنجاح!')" class="w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">دخول</button>
+        </div>
+    </div>
+
+    <!-- MODAL: Signup -->
+    <div id="signupModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="w-full max-w-xs bg-honey-surface border border-honey-border rounded-2xl p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-extrabold text-white">إنشاء حساب جديد</h3>
+                <button onclick="closeModal('signupModal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input type="text" placeholder="الاسم المعروض" class="w-full mb-2.5 bg-honey-bg border border-honey-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+            <input type="email" placeholder="البريد الإلكتروني" class="w-full mb-2.5 bg-honey-bg border border-honey-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+            <input type="password" placeholder="كلمة المرور" class="w-full mb-3.5 bg-honey-bg border border-honey-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+            <button onclick="closeModal('signupModal'); showToast('تم إنشاء حسابك في HoneyLive!')" class="w-full py-2 rounded-xl bg-gradient-to-l from-amber-400 to-orange-500 text-slate-950 text-xs font-extrabold">تسجيل</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] hidden bg-slate-900/95 border border-amber-500/50 text-white text-xs font-bold px-4 py-2 rounded-full shadow-2xl"></div>
+
+    <script>
+        const streams = [
+            { id: 'HPGN', name: 'ليلى 🍯', viewers: 342, coins: '28.1M', category: 'public', isAdult: false, img: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80' },
+            { id: 'HL02', name: 'سارة لايف ✨', viewers: 235, coins: '12.4M', category: 'public', isAdult: false, img: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80' },
+            { id: 'HL03', name: 'رامي DJ 🎧', viewers: 198, coins: '9.8M', category: 'public', isAdult: false, img: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80' },
+            { id: 'HL04', name: 'نور الورد 🌹', viewers: 410, coins: '58M', category: 'public', isAdult: false, img: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80' },
+            { id: 'VIP5', name: 'سهرة VIP 🔥', viewers: 693, coins: '19.2M', category: 'private', isAdult: true, img: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80' },
+            { id: 'VIP6', name: 'غرفة السمر +18', viewers: 154, coins: '4.7M', category: 'private', isAdult: true, img: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=600&q=80' }
+        ];
+
+        const gifts = [
+            { id: 'rose', name: 'وردة', emoji: '🌹', price: 10 },
+            { id: 'honey', name: 'عسل', emoji: '🍯', price: 25 },
+            { id: 'heart', name: 'قلب', emoji: '💖', price: 50 },
+            { id: 'crown', name: 'تاج', emoji: '👑', price: 150 },
+            { id: 'car', name: 'سيارة', emoji: '🏎️', price: 500 },
+            { id: 'rocket', name: 'صاروخ', emoji: '🚀', price: 800 },
+            { id: 'lion', name: 'أسد', emoji: '🦁', price: 1200 },
+            { id: 'diamond', name: 'ماسة', emoji: '💎', price: 300 }
+        ];
+
+        let currentCategory = 'public';
+        let currentSearch = '';
+        let userCoins = 2500;
+        let selectedGiftQty = 1;
+        let targetCurrent = 0;
+        let targetGoal = 1000;
+        let giftBoxTarget = { id: 'rose', name: 'وردة', emoji: '🌹', needed: 10, sent: 0 };
+        let pendingAdultStreamId = null;
+        let selectedGameName = 'بلوت';
+        let currentRoomCode = '';
+        let guestRequestsCount = 0;
+
+        const gamesMeta = [
+            { name: 'بلوت', emoji: '🃏', maxPlayers: 4, bg: 'from-rose-950 via-red-950 to-slate-950', border: 'border-amber-500/40 hover:border-amber-400', titleColor: 'text-amber-200', badgeColor: 'text-amber-100/80 border-amber-400/25' },
+            { name: 'طرنيب', emoji: '♠️', maxPlayers: 4, bg: 'from-emerald-950 via-teal-950 to-slate-950', border: 'border-emerald-500/40 hover:border-emerald-400', titleColor: 'text-emerald-200', badgeColor: 'text-emerald-100/80 border-emerald-400/25' },
+            { name: 'لودو', emoji: '🎲', maxPlayers: 4, bg: 'from-indigo-950 via-blue-950 to-slate-950', border: 'border-sky-500/40 hover:border-sky-400', titleColor: 'text-sky-200', badgeColor: 'text-sky-100/80 border-sky-400/25' },
+            { name: 'دومينو', emoji: '🁣', maxPlayers: 4, bg: 'from-slate-900 via-zinc-900 to-black', border: 'border-slate-600/50 hover:border-amber-300/70', titleColor: 'text-white', badgeColor: 'text-slate-300 border-white/15' }
+        ];
+
+        const gameRoomsData = {
+            'بلوت': [
+                { code: 'BLT-1042', host: 'أبو سعود', players: 3, max: 4, lockGift: null },
+                { code: 'BLT-2891', host: 'خالد_VIP', players: 4, max: 4, lockGift: null },
+                { code: 'BLT-5510', host: 'فهد الشمري', players: 4, max: 4, lockGift: { emoji: '🌹', name: 'وردة', price: 10 } }
+            ],
+            'طرنيب': [
+                { code: 'TRN-3011', host: 'رامي', players: 2, max: 4, lockGift: null },
+                { code: 'TRN-7740', host: 'سارة لايف', players: 4, max: 4, lockGift: { emoji: '🍯', name: 'عسل', price: 25 } }
+            ],
+            'لودو': [
+                { code: 'LDO-4412', host: 'نور الورد', players: 3, max: 4, lockGift: null },
+                { code: 'LDO-9081', host: 'أبو ناصر', players: 4, max: 4, lockGift: null }
+            ],
+            'دومينو': [
+                { code: 'DMN-6120', host: 'ليلى 🍯', players: 1, max: 4, lockGift: null }
+            ]
+        };
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function updateCoinsUI() {
+            document.getElementById('userCoinsTop').textContent = userCoins;
+            document.getElementById('userCoinsDrawer').textContent = userCoins;
+        }
+
+        function setCategory(cat) {
+            currentCategory = cat;
+            const pubBtn = document.getElementById('tabPublic');
+            const priBtn = document.getElementById('tabPrivate');
+            if (cat === 'public') {
+                pubBtn.className = 'px-5 py-2 rounded-full text-sm font-extrabold transition bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/25';
+                priBtn.className = 'px-5 py-2 rounded-full text-sm font-extrabold transition bg-honey-surface border border-honey-border text-slate-300 hover:text-white';
+            } else {
+                priBtn.className = 'px-5 py-2 rounded-full text-sm font-extrabold transition bg-rose-600 text-white shadow-lg shadow-rose-600/25';
+                pubBtn.className = 'px-5 py-2 rounded-full text-sm font-extrabold transition bg-honey-surface border border-honey-border text-slate-300 hover:text-white';
+            }
+            renderStreams();
+        }
+
+        function renderStreams() {
+            const grid = document.getElementById('streamsGrid');
+            const q = currentSearch.trim().toLowerCase();
+            const list = streams.filter(s =>
+                s.category === currentCategory &&
+                (!q || s.name.toLowerCase().includes(q) || String(s.id).toLowerCase().includes(q))
+            );
+            if (!list.length) {
+                grid.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-slate-400">لا توجد بثوث مطابقة للبحث.</div>`;
+                return;
+            }
+            grid.innerHTML = list.map(s => `
+                <div onclick="handleStreamClick('${s.id}')" class="group relative rounded-2xl overflow-hidden bg-honey-card border border-honey-border hover:border-amber-400/70 cursor-pointer aspect-[3/4] shadow-lg transition">
+                    <img src="${s.img}" alt="${s.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300 ${s.isAdult ? 'blur-sm brightness-75' : ''}" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-black/35"></div>
+                    <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                        <span class="bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">LIVE</span>
+                        ${s.isAdult ? `<span class="bg-black/75 border border-rose-400 text-rose-300 text-[10px] font-black px-2 py-0.5 rounded-full">+18</span>` : ''}
+                    </div>
+                    <div class="absolute top-2.5 left-2.5 bg-black/55 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        <i class="fa-solid fa-eye ml-1 text-amber-300"></i>${s.viewers}
+                    </div>
+                    <div class="absolute bottom-0 inset-x-0 p-3 flex items-end justify-between">
+                        <div>
+                            <div class="text-sm font-extrabold text-white">${s.name}</div>
+                            <div class="text-[11px] text-amber-300 font-bold">🍯 ${s.coins} • ID: ${s.id}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function handleStreamClick(id) {
+            const s = streams.find(x => String(x.id) === String(id));
+            if (!s) return;
+            if (s.isAdult) {
+                pendingAdultStreamId = id;
+                openModal('adultConfirmModal');
+                return;
+            }
+            openLiveRoom(s);
+        }
+
+        function confirmEnterAdultRoom() {
+            closeModal('adultConfirmModal');
+            const s = streams.find(x => String(x.id) === String(pendingAdultStreamId));
+            if (s) openLiveRoom(s);
+        }
+
+        function openLiveRoom(s) {
+            document.getElementById('liveBgImg').src = s.img;
+            document.getElementById('liveHostAvatar').src = s.img;
+            document.getElementById('liveHostName').textContent = s.name;
+            document.getElementById('liveViewers').textContent = s.viewers;
+            document.getElementById('liveChatMessages').innerHTML = '';
+            guestRequestsCount = 0;
+            targetCurrent = 120;
+            giftBoxTarget = { id: 'rose', name: 'وردة', emoji: '🌹', needed: 10, sent: 2 };
+            updateTargetBar();
+            updateGiftBoxWidget();
+            updateCoinsUI();
+            renderGifts();
+            appendChat('النظام', `مرحباً بك في بث ${s.name} على HoneyLive 🍯`, 'text-amber-300');
+            document.getElementById('liveRoomModal').classList.remove('hidden');
+        }
+
+        function closeLiveRoom() {
+            closeGiftDrawer();
+            document.getElementById('liveRoomModal').classList.add('hidden');
+        }
+
+        function appendChat(user, text, colorClass = 'text-amber-300') {
+            const box = document.getElementById('liveChatMessages');
+            const row = document.createElement('div');
+            row.className = 'bg-black/50 backdrop-blur-sm border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white';
+            row.innerHTML = `<span class="font-extrabold ${colorClass} ml-1.5">${user}:</span><span>${text}</span>`;
+            box.appendChild(row);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendChatMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const val = input.value.trim();
+            if (!val) return;
+            appendChat('أنت', val, 'text-emerald-300');
+            input.value = '';
+        }
+
+        function requestGuest() {
+            if (guestRequestsCount >= 2) {
+                showToast('تم الوصول للحد الأقصى لطلبات القست (2)');
+                return;
+            }
+            guestRequestsCount++;
+            appendChat('النظام', `تم إرسال طلب قست (${guestRequestsCount}/2) 🎙️`, 'text-amber-300');
+        }
+
+        function openGiftDrawer() {
+            document.getElementById('giftDrawer').classList.remove('hidden');
+        }
+
+        function closeGiftDrawer() {
+            document.getElementById('giftDrawer').classList.add('hidden');
+        }
+
+        function setGiftQty(qty) {
+            selectedGiftQty = qty;
+            document.querySelectorAll('.qty-btn').forEach(btn => {
+                const active = Number(btn.dataset.qty) === qty;
+                btn.className = active
+                    ? 'qty-btn px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-slate-950'
+                    : 'qty-btn px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300';
+            });
+            renderGifts();
+        }
+
+        function renderGifts() {
+            const grid = document.getElementById('giftsGrid');
+            grid.innerHTML = gifts.map(g => {
+                const total = g.price * selectedGiftQty;
+                return `
+                    <button onclick="sendGift('${g.id}')" class="bg-honey-card hover:bg-slate-800 border border-honey-border hover:border-amber-400 rounded-xl p-2 flex flex-col items-center gap-0.5 transition">
+                        <span class="text-2xl">${g.emoji}</span>
+                        <span class="text-[11px] font-bold text-white">${g.name}</span>
+                        <span class="text-[10px] text-amber-300 font-extrabold">🍯 ${total}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function sendGift(giftId) {
+            const g = gifts.find(x => x.id === giftId);
+            if (!g) return;
+            const totalCost = g.price * selectedGiftQty;
+            if (userCoins < totalCost) {
+                showToast('رصيد العملات غير كافٍ');
+                return;
+            }
+            userCoins -= totalCost;
+            targetCurrent += totalCost;
+            if (g.id === giftBoxTarget.id) {
+                giftBoxTarget.sent = Math.min(giftBoxTarget.needed, giftBoxTarget.sent + selectedGiftQty);
+            }
+            updateCoinsUI();
+            updateTargetBar();
+            updateGiftBoxWidget();
+            appendChat('أنت', `أرسلت ${g.emoji} ${g.name} ×${selectedGiftQty}`, 'text-amber-300');
+            showToast(`تم إرسال ${g.emoji} ${g.name} ×${selectedGiftQty}`);
+        }
+
+        function updateTargetBar() {
+            const pct = Math.min(100, Math.round((targetCurrent / targetGoal) * 100));
+            document.getElementById('targetProgressText').textContent = `${targetCurrent} / ${targetGoal}`;
+            document.getElementById('targetProgressBar').style.width = `${pct}%`;
+        }
+
+        function updateGiftBoxWidget() {
+            const pct = Math.min(100, Math.round((giftBoxTarget.sent / giftBoxTarget.needed) * 100));
+            document.getElementById('publicGiftBoxEmoji').textContent = giftBoxTarget.emoji;
+            document.getElementById('publicGiftBoxName').textContent = giftBoxTarget.name;
+            document.getElementById('publicGiftBoxCount').textContent = `${giftBoxTarget.sent} / ${giftBoxTarget.needed}`;
+            document.getElementById('publicGiftBoxBar').style.width = `${pct}%`;
+        }
+
+        function renderGameCards() {
+            const grid = document.getElementById('gamesCardsGrid');
+            if (!grid) return;
+            grid.innerHTML = gamesMeta.map(g => {
+                const rooms = gameRoomsData[g.name] || [];
+                const openCount = rooms.filter(r => r.players < r.max).length;
+                return `
+                    <div onclick="openGameRoomsList('${g.name}')" class="group cursor-pointer rounded-2xl bg-gradient-to-br ${g.bg} border ${g.border} p-4 flex flex-col items-center justify-center gap-2 shadow-xl transition hover:-translate-y-0.5 aspect-[4/3]">
+                        <span class="text-4xl group-hover:scale-110 transition">${g.emoji}</span>
+                        <span class="text-sm sm:text-base font-extrabold ${g.titleColor}">${g.name}</span>
+                        <span class="text-[11px] ${g.badgeColor} bg-black/40 px-2.5 py-0.5 rounded-full border">${rooms.length} غرف • ${openCount} متاحة للعب</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openGameRoomsList(gameName) {
+            selectedGameName = gameName;
+            const meta = gamesMeta.find(g => g.name === gameName) || gamesMeta[0];
+            document.getElementById('gameRoomsListEmoji').textContent = meta.emoji;
+            document.getElementById('gameRoomsListTitle').textContent = `غرف ${gameName} (${(gameRoomsData[gameName] || []).length})`;
+            renderGameRoomsList(gameName);
+            openModal('gameRoomsListModal');
+        }
+
+        function renderGameRoomsList(gameName) {
+            const container = document.getElementById('gameRoomsListContainer');
+            const rooms = gameRoomsData[gameName] || [];
+            if (rooms.length === 0) {
+                container.innerHTML = `<div class="text-center text-xs text-slate-400 py-6">لا توجد غرف حالياً، أنشئ أول غرفة!</div>`;
+                return;
+            }
+            container.innerHTML = rooms.map((r, idx) => {
+                const isFull = r.players >= r.max;
+                const statusBadge = isFull
+                    ? `<span class="text-[11px] font-extrabold text-rose-300 bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 rounded-full">${r.players}/${r.max} مكتملة</span>`
+                    : `<span class="text-[11px] font-extrabold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">${r.players}/${r.max} ناقص لاعب</span>`;
+
+                let actionBtn = '';
+                if (!isFull) {
+                    actionBtn = `<button onclick="joinGameRoom('${gameName}', ${idx})" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">انضمام</button>`;
+                } else if (!r.lockGift) {
+                    actionBtn = `<button onclick="watchGameRoom('${gameName}', ${idx})" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition flex items-center gap-1"><i class="fa-solid fa-eye text-[10px]"></i> مشاهدة</button>`;
+                } else {
+                    actionBtn = `<button onclick="unlockAndWatchRoom('${gameName}', ${idx})" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition flex items-center gap-1">🔒 ${r.lockGift.emoji} ${r.lockGift.price}</button>`;
+                }
+
+                return `
+                    <div class="bg-honey-card border border-honey-border rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-black text-amber-300">${r.code}</span>
+                                ${statusBadge}
+                            </div>
+                            <div class="text-[11px] text-slate-300 mt-1 truncate">منشئ الروم: <span class="font-bold text-white">${r.host}</span></div>
+                            ${r.lockGift ? `<div class="text-[10px] text-amber-200/80 mt-0.5">المشاهدة مقفولة بهدية (${r.lockGift.emoji} ${r.lockGift.name}) تذهب للمنشئ</div>` : ''}
+                        </div>
+                        <div class="shrink-0">${actionBtn}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function joinGameRoom(gameName, idx) {
+            const room = gameRoomsData[gameName]?.[idx];
+            if (!room || room.players >= room.max) return;
+            room.players++;
+            closeModal('gameRoomsListModal');
+            renderGameCards();
+            showToast(`تم انضمامك إلى غرفة ${room.code} (${room.players}/${room.max}) 🎮`);
+        }
+
+        function watchGameRoom(gameName, idx) {
+            const room = gameRoomsData[gameName]?.[idx];
+            if (!room) return;
+            closeModal('gameRoomsListModal');
+            showToast(`أنت الآن تشاهد غرفة ${room.code} 👁️`);
+        }
+
+        function unlockAndWatchRoom(gameName, idx) {
+            const room = gameRoomsData[gameName]?.[idx];
+            if (!room || !room.lockGift) return;
+            if (userCoins < room.lockGift.price) {
+                showToast('رصيد العملات غير كافٍ لفتح المشاهدة');
+                return;
+            }
+            userCoins -= room.lockGift.price;
+            room.lockGift = null;
+            updateCoinsUI();
+            renderGameRoomsList(gameName);
+            showToast('تم إرسال الهدية وفتح المشاهدة! 🔓');
+        }
+
+        function openCreateGameRoom(gameName) {
+            selectedGameName = gameName;
+            const prefixMap = { 'بلوت': 'BLT', 'طرنيب': 'TRN', 'لودو': 'LDO', 'دومينو': 'DMN' };
+            const prefix = prefixMap[gameName] || 'HNL';
+            currentRoomCode = `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
+            document.getElementById('gameRoomModalTitle').textContent = `غرفة ${gameName} مؤقتة`;
+            document.getElementById('gameRoomCode').textContent = currentRoomCode;
+            openModal('gameRoomModal');
+        }
+
+        function openCreateFromList() {
+            closeModal('gameRoomsListModal');
+            openCreateGameRoom(selectedGameName);
+        }
+
+        function copyGameInvite() {
+            navigator.clipboard?.writeText(currentRoomCode).catch(() => {});
+            showToast(`تم نسخ الكود: ${currentRoomCode}`);
+        }
+
+        function startSelectedGame() {
+            if (!gameRoomsData[selectedGameName]) gameRoomsData[selectedGameName] = [];
+            gameRoomsData[selectedGameName].unshift({
+                code: currentRoomCode,
+                host: 'أنت',
+                players: 1,
+                max: 4,
+                lockGift: null
+            });
+            closeModal('gameRoomModal');
+            renderGameCards();
+            showToast(`بدأت غرفة ${selectedGameName} (${currentRoomCode})!`);
+        }
+
+        document.getElementById('liveRoomModal').addEventListener('dblclick', (e) => {
+            if (e.target.closest('button, input, form, #giftDrawer')) return;
+            const heart = document.createElement('div');
+            heart.className = 'heart-pop text-4xl';
+            heart.style.left = `${e.clientX}px`;
+            heart.style.top = `${e.clientY}px`;
+            heart.textContent = '💖';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 900);
+        });
+
+        ['searchInputDesktop', 'searchInputMobile'].forEach(id => {
+            document.getElementById(id)?.addEventListener('input', (e) => {
+                currentSearch = e.target.value;
+                renderStreams();
+            });
+        });
+
+        renderStreams();
+        renderGameCards();
+        updateCoinsUI();
+    </script>
+</body>
+</html>
